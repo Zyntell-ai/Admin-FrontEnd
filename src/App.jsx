@@ -41,6 +41,9 @@ import FaqApprovals from './pages/FaqApprovals'
 import Alerts from './pages/Alerts'
 import Settings from './pages/Settings'
 import Profile from './pages/Profile'
+import WhatsAppHistory from './pages/WhatsAppHistory'
+import WhatsAppConversation from './pages/WhatsAppConversation'
+import { useWhatsAppAccess } from './utils/useWhatsAppAccess'
 
 // ─────────────────────────────────────────
 // CONSTANTS & CONFIG
@@ -67,6 +70,19 @@ function ProtectedRoute({ children }) {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
+  return children
+}
+
+/**
+ * @function    WhatsAppRoute
+ * @purpose     WhatsApp History routes exist only for admins the backend grants access (SUPER_ADMIN on the explicit
+ *              allowlist). Anyone else is sent to the dashboard; the backend refuses (and audits) direct API calls anyway.
+ */
+function WhatsAppRoute({ children }) {
+  const { admin } = useAuth()
+  const access = useWhatsAppAccess(admin?.id)
+  if (access.loading) return null
+  if (!access.canView) return <Navigate to="/" replace />
   return children
 }
 
@@ -128,6 +144,8 @@ export default function App() {
         <Route path="/alerts" element={<ProtectedRoute><Alerts /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route path="/whatsapp" element={<ProtectedRoute><WhatsAppRoute><WhatsAppHistory /></WhatsAppRoute></ProtectedRoute>} />
+        <Route path="/whatsapp/:businessId/:threadId" element={<ProtectedRoute><WhatsAppRoute><WhatsAppConversation /></WhatsAppRoute></ProtectedRoute>} />
         {/* [ROUTE]: Catch all — redirect to dashboard or login */}
         <Route path="*" element={<Navigate to={isAuthenticated ? '/' : '/login'} replace />} />
       </Routes>

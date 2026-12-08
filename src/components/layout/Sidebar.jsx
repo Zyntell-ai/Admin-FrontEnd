@@ -1,13 +1,14 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { getNumberRequestSummary, getSignupRequests } from '../../api/admin'
+import { useWhatsAppAccess } from '../../utils/useWhatsAppAccess'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useSidebar } from '../../context/SidebarContext'
 import {
   LayoutDashboard, CalendarCheck, BarChart3, CreditCard,
   DollarSign, Building2, Tag, Bell, Settings,
-  LogOut, ChevronLeft, ChevronRight, Phone, UserPlus, ShieldCheck,
+  LogOut, ChevronLeft, ChevronRight, Phone, UserPlus, ShieldCheck, MessageSquare,
 } from 'lucide-react'
 import clsx from 'clsx'
 
@@ -23,6 +24,8 @@ const NAV = [
   { path: '/phone-numbers', label: 'Phone Numbers', icon: Phone, badge: 'numberRequests' },
   { path: '/categories',  label: 'Categories',   icon: Tag             },
   { path: '/alerts',      label: 'Alerts',       icon: Bell            },
+  // Shown only when the backend grants WhatsApp History access (SUPER_ADMIN on the explicit allowlist)
+  { path: '/whatsapp',    label: 'WhatsApp History', icon: MessageSquare, requires: 'whatsappHistory' },
   { path: '/settings',    label: 'Settings',     icon: Settings        },
 ]
 
@@ -32,6 +35,9 @@ export default function Sidebar() {
   const { admin, logout }     = useAuth()
   const { addToast }          = useToast()
   const { collapsed, setCollapsed } = useSidebar()
+  const whatsappAccess = useWhatsAppAccess(admin?.id)
+  const allowed = { whatsappHistory: whatsappAccess.canView }
+  const navItems = NAV.filter((item) => !item.requires || allowed[item.requires])
 
   // [NOTIFICATION]: V1 admin notification for number requests — pending-count badge on the nav item
   const [numberSummary, setNumberSummary] = useState(null)
@@ -114,7 +120,7 @@ export default function Sidebar() {
           </p>
         )}
         <ul className="space-y-0.5">
-          {NAV.map(({ path, label, icon: Icon, badge }) => {
+          {navItems.map(({ path, label, icon: Icon, badge }) => {
             const isActive = path === '/'
               ? location.pathname === '/'
               : location.pathname.startsWith(path)
