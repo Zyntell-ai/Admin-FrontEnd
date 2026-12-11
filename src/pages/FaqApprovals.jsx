@@ -15,12 +15,52 @@ import { Link } from 'react-router-dom'
 import { RefreshCw, ShieldCheck } from 'lucide-react'
 import Layout from '../components/layout/Layout'
 import { useToast } from '../context/ToastContext'
-import { getFaqApprovals, approveFaq, rejectFaq } from '../api/admin'
+import { getFaqApprovals, approveFaq, rejectFaq, approveFaqTranslations, rejectFaqTranslations } from '../api/admin'
 
 const REASON = { HEALTHCARE_REVIEW: 'Healthcare business', AWAITING_CLASSIFICATION: 'Business not yet classified' }
 const when = (v) => {
   const ms = v?._seconds != null ? v._seconds * 1000 : v?.seconds != null ? v.seconds * 1000 : typeof v === 'string' ? Date.parse(v) : null
   return ms ? new Date(ms).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+}
+
+const LANG = { te: 'Telugu', hi: 'Hindi' }
+
+/**
+ * Translated QUESTIONS (owner-entered) of this exact FAQ version: their own explicit decision. Approving the FAQ never
+ * approves them, and approving them never approves the FAQ. The answer is not translated — the AI explains the
+ * canonical answer in the caller's language.
+ */
+function TranslationReview({ faq, act, busy }) {
+  const [mode, setMode] = useState(null)
+  const [text, setText] = useState('')
+  const entries = Object.entries(faq.questionTranslations || {})
+  if (!entries.length) return null
+  return (
+    <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-3 space-y-2">
+      <p className="text-xs text-slate-300 font-semibold">Translated questions · version {faq.version}{faq.translationsPending ? ' · awaiting your decision' : ''}</p>
+      {entries.map(([k, v]) => (
+        <p key={k} className="text-sm text-white break-words"><span className="text-[10px] uppercase text-indigo-300 mr-2">{LANG[k] || k}</span>{v}</p>
+      ))}
+      <p className="text-[11px] text-slate-500">Check that each one asks the SAME question as the English one. Used only after approval, and only while the FAQ itself is approved.</p>
+      {!faq.translationsPending ? null : mode === 'reject' ? (
+        <div className="space-y-2">
+          <label className="block text-[11px] text-slate-400">Reason (shown to the business owner, 3–500 characters)</label>
+          <textarea className="input-field w-full text-xs" rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} disabled={busy} />
+          <div className="flex gap-2">
+            <button className="btn-ghost text-xs px-3 py-1.5 text-red-400" disabled={busy || text.trim().length < 3}
+              onClick={() => act(() => rejectFaqTranslations(faq.faqId, faq.version, text.trim()), 'Translated questions rejected')}>Confirm rejection</button>
+            <button className="btn-ghost text-xs px-3 py-1.5" disabled={busy} onClick={() => setMode(null)}>Cancel</button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex gap-2">
+          <button className="btn-primary text-xs px-3 py-1.5" disabled={busy}
+            onClick={() => act(() => approveFaqTranslations(faq.faqId, faq.version), 'Translated questions approved')}>Approve translations (version {faq.version})</button>
+          <button className="btn-ghost text-xs px-3 py-1.5 text-red-400" disabled={busy} onClick={() => { setText(''); setMode('reject') }}>Reject translations…</button>
+        </div>
+      )}
+    </div>
+  )
 }
 
 function FaqReviewCard({ faq, onDone }) {
@@ -35,7 +75,7 @@ function FaqReviewCard({ faq, onDone }) {
     catch (err) {
       const code = err.response?.data?.code
       addToast(err.response?.data?.error || 'Action failed', 'error')
-      if (code === 'STALE_VERSION' || code === 'NOT_PENDING' || code === 'FAQ_DELETED' || code === 'BUSINESS_UNCLASSIFIED' || err.response?.status === 404) onDone()
+      if (code === 'STALE_VERSION' || code === 'NOT_PENDING' || code === 'FAQ_DELETED' || code === 'BUSINESS_UNCLASSIFIED' || code === 'NO_TRANSLATIONS' || err.response?.status === 404) onDone()
     } finally { setBusy(false) }
   }
 
@@ -61,7 +101,10 @@ function FaqReviewCard({ faq, onDone }) {
           {faq.conflicts.map((c, i) => <p key={i} className="text-[11px] text-amber-300"><b>{c.type.replace(/_/g, ' ').toLowerCase()}:</b> {c.detail}</p>)}
         </div>
       )}
-      {mode === 'reject' ? (
+      <TranslationReview faq={faq} act={act} busy={busy} />
+      {faq.approvalPending === false ? (
+        <p className="text-[11px] text-slate-500">The FAQ itself is already {faq.approvalStatus === 'APPROVED' ? 'approved' : 'decided'} — only its translated questions await a decision.</p>
+      ) : mode === 'reject' ? (
         <div className="space-y-2">
           <label className="block text-[11px] text-slate-400">Reason (shown to the business owner, 3–500 characters)</label>
           <textarea className="input-field w-full text-xs" rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} disabled={busy} />
@@ -110,7 +153,7 @@ export default function FaqApprovals() {
       <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
         <p className="text-xs text-slate-400 flex items-center gap-2 max-w-2xl">
           <ShieldCheck className="w-4 h-4 text-indigo-300 shrink-0" />
-          FAQs of healthcare businesses are used by the AI receptionist only after an explicit approval of that exact version. Editing an approved FAQ sends it back here.
+          FAQs of healthcare businesses are used by the AI receptionist only after an explicit approval of that exact version. Translated (Telugu / Hindi) questions of any business need their own approval. Editing an approved FAQ or translation sends it back here.
         </p>
         <button className="btn-ghost text-xs px-3 py-1.5 flex items-center gap-1" onClick={load} disabled={loading}><RefreshCw className="w-3.5 h-3.5" /> Refresh</button>
       </div>

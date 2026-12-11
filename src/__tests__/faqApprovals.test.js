@@ -41,3 +41,16 @@ test('unclassified business: no approve button — the admin is sent to classify
   assert.match(page, /None of its FAQs reach the AI until it is — classify it first/)
   assert.match(page, /code === 'BUSINESS_UNCLASSIFIED'/)
 })
+
+test('translated questions: their own version-specific approve / reject; never implied by the FAQ approval', () => {
+  const api = read('../api/admin.js')
+  assert.match(api, /apiClient\.post\(`\/admin\/faqs\/\$\{faqId\}\/translations\/approve`, \{ version, \.\.\.\(note \? \{ note \} : \{\}\) \}\)/)
+  assert.match(api, /apiClient\.post\(`\/admin\/faqs\/\$\{faqId\}\/translations\/reject`, \{ version, reason \}\)/)
+  const page = read('../pages/FaqApprovals.jsx')
+  assert.match(page, /function TranslationReview/)
+  assert.match(page, /approveFaqTranslations\(faq\.faqId, faq\.version\)/)
+  assert.match(page, /rejectFaqTranslations\(faq\.faqId, faq\.version, text\.trim\(\)\)/)
+  assert.match(page, /faq\.translationsPending/)
+  assert.match(page, /faq\.approvalPending === false/) // FAQ buttons hidden when only translations await a decision
+  assert.match(page, /code === 'NO_TRANSLATIONS'/)
+})

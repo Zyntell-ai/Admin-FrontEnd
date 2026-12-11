@@ -532,6 +532,18 @@ export async function rejectFaq(faqId, version, reason) {
   return res.data
 }
 
+/** Approve the translated questions (te / hi) of exactly this FAQ version — never implied by the FAQ's own approval */
+export async function approveFaqTranslations(faqId, version, note) {
+  const res = await apiClient.post(`/admin/faqs/${faqId}/translations/approve`, { version, ...(note ? { note } : {}) })
+  return res.data
+}
+
+/** Reject the translated questions of exactly this FAQ version (reason shown to the owner); the FAQ itself is unaffected */
+export async function rejectFaqTranslations(faqId, version, reason) {
+  const res = await apiClient.post(`/admin/faqs/${faqId}/translations/reject`, { version, reason })
+  return res.data
+}
+
 /** Audit trail of one FAQ → { history } */
 export async function getFaqHistory(faqId) {
   const res = await apiClient.get(`/admin/faqs/${faqId}/history`)
