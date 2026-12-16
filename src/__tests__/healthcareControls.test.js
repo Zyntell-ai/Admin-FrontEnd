@@ -1,6 +1,6 @@
 // Run: npm test  (Node's built-in test runner — no extra dependencies)
 // Phase 2 admin controls: healthcare classification at approval, on the business page, and owners' change requests.
-// Also keeps the Phase 1 "OTP check-in always on" presentation covered.
+// Also covers the retired appointment check-in OTP presentation.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -39,6 +39,7 @@ test('pending owner requests are listed for signup approvers only, linking to th
   assert.match(page, /<Link to=\{`\/businesses\/\$\{r\.businessId\}`\}/)
 })
 
-test('Phase 1: OTP check-in is still shown as always on (no misleading override)', () => {
-  assert.match(read('../pages/BusinessDetail.jsx'), /showupVerification: 'Always on — every plan \(an override has no effect\)'/)
+test('the retired appointment check-in OTP is shown as retired (no misleading override)', () => {
+  assert.match(read('../pages/BusinessDetail.jsx'), /showupVerification: 'Retired — appointment check-in OTP is no longer used \(an override has no effect\)'/)
+  assert.match(read('../pages/BusinessDetail.jsx'), /showupVerification: +'OTP Check-in \(retired\)'/)
 })

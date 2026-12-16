@@ -67,10 +67,10 @@ const TABS = ['Overview', 'Commission Ledger', 'Alerts', 'Invoice History', 'Fea
 
 // Feature keys with human-readable labels (mirrors plans.js)
 // Features that every plan includes and no override can switch off — shown read-only so the admin is never told an
-// override disables them. (OTP check-in is not gated by the showupVerification flag; an existing stored override value
-// is left untouched.)
+// override disables them. The appointment check-in OTP (showupVerification) is RETIRED (2026-12): it is shown read-only
+// as retired; an existing stored override value is left untouched and has no effect.
 const ALWAYS_ON_FEATURES = {
-  showupVerification: 'Always on — every plan (an override has no effect)',
+  showupVerification: 'Retired — appointment check-in OTP is no longer used (an override has no effect)',
 }
 
 const FEATURE_LABELS = {
@@ -79,7 +79,7 @@ const FEATURE_LABELS = {
   missedCallToWhatsApp: 'Missed Call → WhatsApp',
   aiVoiceAgent:         'AI Voice Agent',
   leadQualification:    'Lead Qualification',
-  showupVerification:   'OTP Check-in',
+  showupVerification:   'OTP Check-in (retired)',
   analyticsDashboard:   'Analytics Dashboard',
   multilingualSupport:  'Multilingual (Telugu/Hindi/English)',
   leadAuctionAccess:    'Lead Auction Access',
