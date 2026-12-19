@@ -15,8 +15,8 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { getBusinessCalls, getCallRecording, getRecordingAccessLog } from '../../api/admin'
 
 const PAGE_SIZE = 25
-const OUTCOME_LABEL = { BOOKED: 'Booked', ANSWERED: 'Answered', MISSED: 'Missed', IN_PROGRESS: 'In progress', UNKNOWN: 'Not reported' }
-const OUTCOME_CLASS = { BOOKED: 'text-green-400', ANSWERED: 'text-blue-300', MISSED: 'text-red-400', IN_PROGRESS: 'text-amber-300', UNKNOWN: 'text-slate-400' }
+const OUTCOME_LABEL = { BOOKED: 'Booked', RESCHEDULED: 'Appointment rescheduled', ANSWERED: 'Answered', MISSED: 'Missed', IN_PROGRESS: 'In progress', UNKNOWN: 'Not reported' }
+const OUTCOME_CLASS = { BOOKED: 'text-green-400', RESCHEDULED: 'text-violet-300', ANSWERED: 'text-blue-300', MISSED: 'text-red-400', IN_PROGRESS: 'text-amber-300', UNKNOWN: 'text-slate-400' }
 const PRESETS = [7, 30, 90]
 
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
