@@ -86,6 +86,7 @@ const FEATURE_LABELS = {
   customBotPersona:     'Custom Bot Persona',
   apiAccess:            'API Access',
   conversationCap:      'Conversation Cap (per month, -1=unlimited)',
+  existingNumberForwarding: 'Existing Number Forwarding (beta)',
 }
 
 // deriveStatus — shared with Businesses (utils/businessStatus.js): suspension, then signup application, then trial/active
