@@ -45,6 +45,7 @@ import Layout from '../components/layout/Layout'
 import Modal from '../components/ui/Modal'
 import { useToast } from '../context/ToastContext'
 import { getInvoices, adjustInvoice, generateAllInvoices } from '../api/admin'
+import AppointmentPaymentsOperations from '../components/billing/AppointmentPaymentsOperations'
 import {
   Download, Plus, Send, RefreshCw, FileText,
   AlertCircle, CheckCircle, Clock, X, Loader2
@@ -364,6 +365,9 @@ export default function Billing() {
           </div>
         </div>
       </Modal>
+
+      {/* Clinic-direct appointment payments: monitoring only — the clinics' money, never Zyntell's */}
+      <AppointmentPaymentsOperations />
     </Layout>
   )
 }

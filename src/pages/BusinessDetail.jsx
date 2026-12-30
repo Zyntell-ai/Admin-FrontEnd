@@ -59,6 +59,7 @@ import clsx from 'clsx'
 import { deriveStatus } from '../utils/businessStatus'
 import CallInvestigationCard from '../components/business/CallInvestigationCard'
 import KnowledgeRetrievalCard from '../components/business/KnowledgeRetrievalCard'
+import AppointmentPaymentsCard from '../components/business/AppointmentPaymentsCard'
 
 // ─────────────────────────────────────────
 // CONSTANTS & CONFIG
@@ -622,6 +623,7 @@ export default function BusinessDetail() {
             <HealthcareCard businessId={id} business={biz} settings={data.settings} onSaved={fetchData} />
             <CallInvestigationCard businessId={id} />
             <KnowledgeRetrievalCard businessId={id} />
+            <AppointmentPaymentsCard businessId={id} />
           </div>
 
           {/* Right: Revenue Chart */}
